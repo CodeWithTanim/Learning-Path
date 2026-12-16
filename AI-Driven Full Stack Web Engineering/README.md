@@ -292,6 +292,26 @@ Empowering **HireLoop** with full-scale public job browsing, real-time multi-fac
 - **Recruiter Quota Controls & Enhanced APIs**: Added 10-job active listing limits (Growth Plan quota enforcement) on job creation and reactivation; upgraded `GET /jobs` with multi-field regex searches, batch ID queries (`ids`), and salary/chronological sorting.
 - **Design & Planning Resources (`hireloop-resources`)**: System requirements specifications (`Project requirements.md`), animation guides (`Framer-Motion-guide.md`), Figma design layouts (`hireloop.fig`), and branding assets.
 
+### 🔹 `Milestone 9 Module 53 - Final Project (Part 4 & 4.5)`
+
+Expanding **HireLoop** with Stripe subscription & payment workflows, recruiter applicant management pipelines, admin user administration, and role-specific settings pages.
+- **Stripe Checkout & Billing (`hireloop-client` & `hireloop-server`)**: Integrated Stripe checkout sessions (`/api/checkout_sessions`), payment status pages (`/payment`, `/payment/success`, `/payment/cancel`), seeker billing management (`/dashboard/seeker/billing`), and backend verification/history endpoints (`POST /payment/checkout-verify`, `GET /payments`, `GET /users/:id/premium`).
+- **Recruiter Applicant Management**: Added recruiter applications overview (`/dashboard/recruiter/applications`), job-specific detail and applicant review routes (`/dashboard/recruiter/jobs/[id]`, `/dashboard/recruiter/jobs/[id]/applications`), and backend endpoints for updating or removing applications (`PATCH /applications/:id`, `DELETE /applications/:id`, `GET /applications/count`).
+- **Admin User Management & Profile Settings**: Built the admin user management console (`/dashboard/admin/users` with `UsersManagementClient.tsx`, `UserRoleBadge.tsx`, `UserStatusBadge.tsx`), user CRUD routes (`GET /users/:id`, `PATCH /users/:id`, `DELETE /users/:id`), and settings pages for seekers (`/dashboard/seeker/settings`) and recruiters (`/dashboard/recruiter/settings`).
+
+### 🔹 `Milestone 9 Module 54 - Final Project (Part 5)`
+
+Hardening **HireLoop** with server-side token & role-based route authorization, a full administrative management suite, Next.js server actions, and media upload support.
+- **Role-Based API Authorization (`hireloop-server`)**: Secured Express endpoints using middleware guards (`verifyToken`, `verifyAdmin`, `verifyRecruiter`, `verifyRecruiterOrAdmin`, `verifySeeker`) across user, job, and application routes, plus admin role updates (`PATCH /users/:id/role`).
+- **Complete Admin Console (`hireloop-client`)**: Added dedicated admin pages for companies (`/dashboard/admin/companies`), jobs (`/dashboard/admin/jobs`), payments (`/dashboard/admin/payments`), and settings (`/dashboard/admin/settings`), supported by shared admin components (`AdminShared.tsx`) and API clients (`lib/api/admin.ts`, `lib/api/payments.ts`).
+- **Server Actions, Media & Auth Flows**: Implemented Next.js server actions (`lib/actions/applications.ts`, `jobs.ts`, `payment.ts`, `users.ts`), ImgBB image upload utilities (`lib/imgbb.ts`), signup role persistence (`/api/auth/set-signup-role`), and a dedicated `/unauthorized` page.
+
+### 🔹 `Milestone 9 Module 55 - Assignment 9`
+
+Building **FixMate**, an enterprise-grade, on-demand home and local repair service marketplace connecting customers with vetted technicians using a **pay-after-completion** settlement model.
+- **Frontend (`FixMate`)**: Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4 application with Better Auth session management and an HS256 JWT token bridge (`/api/token`). Features public service discovery (`/services`, `/services/[id]`), multi-role protected dashboards for Customers (`/dashboard/customer/*`), Technicians (`/dashboard/technician/*`), and Admins (`/dashboard/admin/*`), booking/timeline/review modals (`BookingRequestModal.tsx`, `JobTimelineModal.tsx`, `LeaveReviewModal.tsx`), WAI-ARIA focus traps (`useFocusTrap.ts`), and dark/light theme persistence.
+- **Backend (`FixMate-Server`)**: Consolidated Node.js & Express RESTful API (`index.js`) backed by MongoDB (`7.8+`) and Stripe. Enforces an immutable repair lifecycle state machine (`requested` → `accepted`/`rejected` → `in-progress` → `completed`/`cancelled`) with audit trails, active booking conflict prevention, pay-after-completion Stripe Checkout with cryptographic webhook verification, Technician Pro subscriptions ($29/mo), and strict HS256 JWT RBAC. Includes unit tests (`tests/checkout-attempt.test.mjs`) and database seeding scripts (`scripts/seed.mjs`).
+
 ### 🔹 `Durbar - Task`
 
 Contains problem-solving challenges and contest submissions, including:
@@ -3691,261 +3711,412 @@ Contains problem-solving challenges and contest submissions, including:
     │           ├── ⚡ index.js
     │           ├── 🔒 package-lock.json
     │           └── 📦 package.json
-    └── 📁 module-54-final-project-part-5/
-        └── 📁 hireloop/
-            ├── 📁 hireloop-client/
-            │   ├── 📁 app/
-            │   │   ├── 📁 (auth)/
-            │   │   │   ├── 📁 sign-in/
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   └── 📁 sign-up/
-            │   │   │       └── ⚛️ page.tsx
-            │   │   ├── 📁 api/
-            │   │   │   ├── 📁 auth/
-            │   │   │   │   ├── 📁 [...all]/
-            │   │   │   │   │   └── 🔷 route.ts
-            │   │   │   │   └── 📁 set-signup-role/
-            │   │   │   │       └── 🔷 route.ts
-            │   │   │   └── 📁 checkout_sessions/
-            │   │   │       └── 🔷 route.ts
-            │   │   ├── 📁 assets/
-            │   │   │   ├── 📁 images/
-            │   │   │   │   ├── 🖼️ cta-bg.png
-            │   │   │   │   ├── 🖼️ globe.png
-            │   │   │   │   └── 🖼️ logo.png
-            │   │   │   └── 📁 logos/
-            │   │   │       ├── 🖼️ adobe.png
-            │   │   │       ├── 🖼️ airbnb.png
-            │   │   │       ├── 🖼️ amazon.png
-            │   │   │       ├── 🖼️ apple.png
-            │   │   │       ├── 🖼️ google.png
-            │   │   │       ├── 🖼️ meta.png
-            │   │   │       ├── 🖼️ microsoft.png
-            │   │   │       ├── 🖼️ netflix.png
-            │   │   │       ├── 🖼️ nvidia.png
-            │   │   │       ├── 🖼️ spotify.png
-            │   │   │       ├── 🖼️ tesla.png
-            │   │   │       └── 🖼️ uber.png
-            │   │   ├── 📁 browse-jobs/
-            │   │   │   ├── 📁 [id]/
-            │   │   │   │   ├── ⚛️ JobDetailsClient.tsx
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   ├── ⚛️ BrowseJobsView.tsx
-            │   │   │   └── ⚛️ page.tsx
-            │   │   ├── 📁 components/
-            │   │   │   ├── ⚛️ AdminShared.tsx
-            │   │   │   ├── ⚛️ ApplicationStatusBadge.tsx
-            │   │   │   ├── ⚛️ DashboardPageHeader.tsx
-            │   │   │   ├── ⚛️ DashboardSidebar.tsx
-            │   │   │   ├── ⚛️ DashboardStatCard.tsx
-            │   │   │   ├── ⚛️ DeleteJobDialog.tsx
-            │   │   │   ├── ⚛️ JobForm.tsx
-            │   │   │   ├── ⚛️ JobPreviewCard.tsx
-            │   │   │   ├── ⚛️ JobStatusBadge.tsx
-            │   │   │   ├── ⚛️ JobTableRow.tsx
-            │   │   │   ├── ⚛️ UserRoleBadge.tsx
-            │   │   │   └── ⚛️ UserStatusBadge.tsx
-            │   │   ├── 📁 dashboard/
-            │   │   │   ├── 📁 admin/
-            │   │   │   │   ├── 📁 companies/
-            │   │   │   │   │   ├── ⚛️ AdminCompaniesClient.tsx
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 jobs/
-            │   │   │   │   │   ├── ⚛️ AdminJobsClient.tsx
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 payments/
-            │   │   │   │   │   ├── ⚛️ AdminPaymentsClient.tsx
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 settings/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 users/
-            │   │   │   │   │   ├── ⚛️ page.tsx
-            │   │   │   │   │   └── ⚛️ UsersManagementClient.tsx
-            │   │   │   │   ├── ⚛️ AdminOverviewClient.tsx
-            │   │   │   │   ├── ⚛️ layout.tsx
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   ├── 📁 recruiter/
-            │   │   │   │   ├── 📁 applications/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 jobs/
-            │   │   │   │   │   ├── 📁 [id]/
-            │   │   │   │   │   │   ├── 📁 applications/
-            │   │   │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   │   ├── 📁 edit/
-            │   │   │   │   │   │   └── 📁 [id]/
-            │   │   │   │   │   │       └── ⚛️ page.tsx
-            │   │   │   │   │   ├── 📁 new/
-            │   │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 settings/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── ⚛️ layout.tsx
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   ├── 📁 seeker/
-            │   │   │   │   ├── 📁 applications/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 billing/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 jobs/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 saved/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── 📁 settings/
-            │   │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   │   ├── ⚛️ layout.tsx
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   ├── ⚛️ layout.tsx
-            │   │   │   └── ⚛️ page.tsx
-            │   │   ├── 📁 payment/
-            │   │   │   ├── 📁 cancel/
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   ├── 📁 success/
-            │   │   │   │   ├── ⚛️ client-logger.tsx
-            │   │   │   │   └── ⚛️ page.tsx
-            │   │   │   └── ⚛️ page.tsx
-            │   │   ├── 📁 unauthorized/
-            │   │   │   └── ⚛️ page.tsx
-            │   │   ├── 🖼️ favicon.ico
-            │   │   ├── 🎨 globals.css
-            │   │   ├── ⚛️ layout.tsx
-            │   │   ├── ⚛️ not-found.tsx
-            │   │   └── ⚛️ page.tsx
-            │   ├── 📁 components/
-            │   │   ├── 📁 ui/
-            │   │   │   ├── ⚛️ accordion.tsx
-            │   │   │   ├── ⚛️ alert-dialog.tsx
-            │   │   │   ├── ⚛️ alert.tsx
-            │   │   │   ├── ⚛️ aspect-ratio.tsx
-            │   │   │   ├── ⚛️ attachment.tsx
-            │   │   │   ├── ⚛️ avatar.tsx
-            │   │   │   ├── ⚛️ badge.tsx
-            │   │   │   ├── ⚛️ breadcrumb.tsx
-            │   │   │   ├── ⚛️ bubble.tsx
-            │   │   │   ├── ⚛️ button-group.tsx
-            │   │   │   ├── ⚛️ button.tsx
-            │   │   │   ├── ⚛️ calendar.tsx
-            │   │   │   ├── ⚛️ card.tsx
-            │   │   │   ├── ⚛️ carousel.tsx
-            │   │   │   ├── ⚛️ chart.tsx
-            │   │   │   ├── ⚛️ checkbox.tsx
-            │   │   │   ├── ⚛️ code-block.tsx
-            │   │   │   ├── ⚛️ collapsible.tsx
-            │   │   │   ├── ⚛️ combobox.tsx
-            │   │   │   ├── ⚛️ command.tsx
-            │   │   │   ├── ⚛️ context-menu.tsx
-            │   │   │   ├── ⚛️ dialog.tsx
-            │   │   │   ├── ⚛️ direction.tsx
-            │   │   │   ├── ⚛️ drawer.tsx
-            │   │   │   ├── ⚛️ dropdown-menu.tsx
-            │   │   │   ├── ⚛️ empty.tsx
-            │   │   │   ├── ⚛️ field.tsx
-            │   │   │   ├── ⚛️ hover-card.tsx
-            │   │   │   ├── ⚛️ input-group.tsx
-            │   │   │   ├── ⚛️ input-otp.tsx
-            │   │   │   ├── ⚛️ input.tsx
-            │   │   │   ├── ⚛️ item.tsx
-            │   │   │   ├── ⚛️ kbd.tsx
-            │   │   │   ├── ⚛️ label.tsx
-            │   │   │   ├── ⚛️ marker.tsx
-            │   │   │   ├── ⚛️ menubar.tsx
-            │   │   │   ├── ⚛️ message-scroller.tsx
-            │   │   │   ├── ⚛️ message.tsx
-            │   │   │   ├── ⚛️ native-select.tsx
-            │   │   │   ├── ⚛️ navigation-menu.tsx
-            │   │   │   ├── ⚛️ pagination.tsx
-            │   │   │   ├── ⚛️ popover.tsx
-            │   │   │   ├── ⚛️ progress.tsx
-            │   │   │   ├── ⚛️ questionnaire.tsx
-            │   │   │   ├── ⚛️ radio-group.tsx
-            │   │   │   ├── ⚛️ resizable.tsx
-            │   │   │   ├── ⚛️ scroll-area.tsx
-            │   │   │   ├── ⚛️ select.tsx
-            │   │   │   ├── ⚛️ separator.tsx
-            │   │   │   ├── ⚛️ sheet.tsx
-            │   │   │   ├── ⚛️ sidebar.tsx
-            │   │   │   ├── ⚛️ skeleton.tsx
-            │   │   │   ├── ⚛️ slider.tsx
-            │   │   │   ├── ⚛️ spinner.tsx
-            │   │   │   ├── ⚛️ switch.tsx
-            │   │   │   ├── ⚛️ table.tsx
-            │   │   │   ├── ⚛️ tabs.tsx
-            │   │   │   ├── ⚛️ textarea.tsx
-            │   │   │   ├── ⚛️ toast.tsx
-            │   │   │   ├── ⚛️ toggle-group.tsx
-            │   │   │   ├── ⚛️ toggle.tsx
-            │   │   │   ├── ⚛️ tooltip.tsx
-            │   │   │   └── ⚛️ trace.tsx
-            │   │   ├── 📄 .gitkeep
-            │   │   ├── ⚛️ auth-shell.tsx
-            │   │   ├── ⚛️ hero.tsx
-            │   │   ├── ⚛️ navbar.tsx
-            │   │   ├── ⚛️ sign-out-button.tsx
-            │   │   └── ⚛️ theme-provider.tsx
-            │   ├── 📁 hooks/
-            │   │   ├── 📄 .gitkeep
-            │   │   ├── 🔷 use-highlighted-code.ts
-            │   │   └── 🔷 use-mobile.ts
-            │   ├── 📁 lib/
-            │   │   ├── 📁 actions/
-            │   │   │   ├── 🔷 applications.ts
-            │   │   │   ├── 🔷 jobs.ts
-            │   │   │   ├── 🔷 payment.ts
-            │   │   │   └── 🔷 users.ts
-            │   │   ├── 📁 api/
-            │   │   │   ├── 🔷 admin.ts
-            │   │   │   ├── 🔷 applications.ts
-            │   │   │   ├── 🔷 jobs.ts
-            │   │   │   ├── 🔷 payments.ts
-            │   │   │   └── 🔷 users.ts
-            │   │   ├── 📁 core/
-            │   │   │   └── 🔷 server.ts
-            │   │   ├── 📄 .gitkeep
-            │   │   ├── 🔷 applications-utils.ts
-            │   │   ├── 🔷 auth-client.ts
-            │   │   ├── 🔷 auth.ts
-            │   │   ├── ⚛️ highlighter.tsx
-            │   │   ├── 🔷 imgbb.ts
-            │   │   ├── 🔷 stripe.ts
-            │   │   └── 🔷 utils.ts
-            │   ├── 📁 public/
-            │   │   ├── 📁 images/
-            │   │   │   ├── 🖼️ 075a267667dbe66301f917f8e610203963d708b6.jpg
-            │   │   │   ├── 🖼️ 34ad7b01a8a6a947acb12668a8597e9335d1246a.png
-            │   │   │   ├── 🖼️ 47396f2e00238199129941254642ad8df69471d8.jpg
-            │   │   │   ├── 🖼️ 8a9edccb909aaf58fd1714bb31938b115093c644.png
-            │   │   │   ├── 🖼️ c5dcd7297adea153d0441d0694a0f83340291022.jpg
-            │   │   │   ├── 🖼️ company-office.png
-            │   │   │   └── 🖼️ f4abb0ba2a52aedd1b708c3b819e2f2e968de698.jpg
-            │   │   ├── 📄 .gitkeep
-            │   │   ├── 📖 Framer-Motion-guide.md
-            │   │   ├── 📄 hireloop.fig
-            │   │   └── 📖 Project requirements.md
-            │   ├── 📁 types/
-            │   │   ├── 🔷 application.ts
-            │   │   ├── 🔷 auth.ts
-            │   │   ├── 🔷 dashboard.ts
-            │   │   ├── 🔷 index.ts
-            │   │   └── 🔷 job.ts
-            │   ├── 🙈 .gitignore
-            │   ├── 📄 .prettierignore
-            │   ├── 📄 .prettierrc
-            │   ├── 📖 AGENTS.md
-            │   ├── 📖 CLAUDE.md
-            │   ├── 🔶 components.json
-            │   ├── ⚡ eslint.config.mjs
-            │   ├── 🔷 next.config.ts
-            │   ├── 🔒 package-lock.json
-            │   ├── 📦 package.json
-            │   ├── ⚡ postcss.config.mjs
-            │   ├── 🔷 proxy.ts
-            │   ├── 📚 README.md
-            │   └── 🔶 tsconfig.json
-            └── 📁 hireloop-server/
-                ├── 🙈 .gitignore
-                ├── ⚡ index.js
-                ├── 🔒 package-lock.json
-                └── 📦 package.json
+    ├── 📁 module-54-final-project-part-5/
+    │   └── 📁 hireloop/
+    │       ├── 📁 hireloop-client/
+    │       │   ├── 📁 app/
+    │       │   │   ├── 📁 (auth)/
+    │       │   │   │   ├── 📁 sign-in/
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   └── 📁 sign-up/
+    │       │   │   │       └── ⚛️ page.tsx
+    │       │   │   ├── 📁 api/
+    │       │   │   │   ├── 📁 auth/
+    │       │   │   │   │   ├── 📁 [...all]/
+    │       │   │   │   │   │   └── 🔷 route.ts
+    │       │   │   │   │   └── 📁 set-signup-role/
+    │       │   │   │   │       └── 🔷 route.ts
+    │       │   │   │   └── 📁 checkout_sessions/
+    │       │   │   │       └── 🔷 route.ts
+    │       │   │   ├── 📁 assets/
+    │       │   │   │   ├── 📁 images/
+    │       │   │   │   │   ├── 🖼️ cta-bg.png
+    │       │   │   │   │   ├── 🖼️ globe.png
+    │       │   │   │   │   └── 🖼️ logo.png
+    │       │   │   │   └── 📁 logos/
+    │       │   │   │       ├── 🖼️ adobe.png
+    │       │   │   │       ├── 🖼️ airbnb.png
+    │       │   │   │       ├── 🖼️ amazon.png
+    │       │   │   │       ├── 🖼️ apple.png
+    │       │   │   │       ├── 🖼️ google.png
+    │       │   │   │       ├── 🖼️ meta.png
+    │       │   │   │       ├── 🖼️ microsoft.png
+    │       │   │   │       ├── 🖼️ netflix.png
+    │       │   │   │       ├── 🖼️ nvidia.png
+    │       │   │   │       ├── 🖼️ spotify.png
+    │       │   │   │       ├── 🖼️ tesla.png
+    │       │   │   │       └── 🖼️ uber.png
+    │       │   │   ├── 📁 browse-jobs/
+    │       │   │   │   ├── 📁 [id]/
+    │       │   │   │   │   ├── ⚛️ JobDetailsClient.tsx
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   ├── ⚛️ BrowseJobsView.tsx
+    │       │   │   │   └── ⚛️ page.tsx
+    │       │   │   ├── 📁 components/
+    │       │   │   │   ├── ⚛️ AdminShared.tsx
+    │       │   │   │   ├── ⚛️ ApplicationStatusBadge.tsx
+    │       │   │   │   ├── ⚛️ DashboardPageHeader.tsx
+    │       │   │   │   ├── ⚛️ DashboardSidebar.tsx
+    │       │   │   │   ├── ⚛️ DashboardStatCard.tsx
+    │       │   │   │   ├── ⚛️ DeleteJobDialog.tsx
+    │       │   │   │   ├── ⚛️ JobForm.tsx
+    │       │   │   │   ├── ⚛️ JobPreviewCard.tsx
+    │       │   │   │   ├── ⚛️ JobStatusBadge.tsx
+    │       │   │   │   ├── ⚛️ JobTableRow.tsx
+    │       │   │   │   ├── ⚛️ UserRoleBadge.tsx
+    │       │   │   │   └── ⚛️ UserStatusBadge.tsx
+    │       │   │   ├── 📁 dashboard/
+    │       │   │   │   ├── 📁 admin/
+    │       │   │   │   │   ├── 📁 companies/
+    │       │   │   │   │   │   ├── ⚛️ AdminCompaniesClient.tsx
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 jobs/
+    │       │   │   │   │   │   ├── ⚛️ AdminJobsClient.tsx
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 payments/
+    │       │   │   │   │   │   ├── ⚛️ AdminPaymentsClient.tsx
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 settings/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 users/
+    │       │   │   │   │   │   ├── ⚛️ page.tsx
+    │       │   │   │   │   │   └── ⚛️ UsersManagementClient.tsx
+    │       │   │   │   │   ├── ⚛️ AdminOverviewClient.tsx
+    │       │   │   │   │   ├── ⚛️ layout.tsx
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   ├── 📁 recruiter/
+    │       │   │   │   │   ├── 📁 applications/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 jobs/
+    │       │   │   │   │   │   ├── 📁 [id]/
+    │       │   │   │   │   │   │   ├── 📁 applications/
+    │       │   │   │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   │   ├── 📁 edit/
+    │       │   │   │   │   │   │   └── 📁 [id]/
+    │       │   │   │   │   │   │       └── ⚛️ page.tsx
+    │       │   │   │   │   │   ├── 📁 new/
+    │       │   │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 settings/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── ⚛️ layout.tsx
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   ├── 📁 seeker/
+    │       │   │   │   │   ├── 📁 applications/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 billing/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 jobs/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 saved/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── 📁 settings/
+    │       │   │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   │   ├── ⚛️ layout.tsx
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   ├── ⚛️ layout.tsx
+    │       │   │   │   └── ⚛️ page.tsx
+    │       │   │   ├── 📁 payment/
+    │       │   │   │   ├── 📁 cancel/
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   ├── 📁 success/
+    │       │   │   │   │   ├── ⚛️ client-logger.tsx
+    │       │   │   │   │   └── ⚛️ page.tsx
+    │       │   │   │   └── ⚛️ page.tsx
+    │       │   │   ├── 📁 unauthorized/
+    │       │   │   │   └── ⚛️ page.tsx
+    │       │   │   ├── 🖼️ favicon.ico
+    │       │   │   ├── 🎨 globals.css
+    │       │   │   ├── ⚛️ layout.tsx
+    │       │   │   ├── ⚛️ not-found.tsx
+    │       │   │   └── ⚛️ page.tsx
+    │       │   ├── 📁 components/
+    │       │   │   ├── 📁 ui/
+    │       │   │   │   ├── ⚛️ accordion.tsx
+    │       │   │   │   ├── ⚛️ alert-dialog.tsx
+    │       │   │   │   ├── ⚛️ alert.tsx
+    │       │   │   │   ├── ⚛️ aspect-ratio.tsx
+    │       │   │   │   ├── ⚛️ attachment.tsx
+    │       │   │   │   ├── ⚛️ avatar.tsx
+    │       │   │   │   ├── ⚛️ badge.tsx
+    │       │   │   │   ├── ⚛️ breadcrumb.tsx
+    │       │   │   │   ├── ⚛️ bubble.tsx
+    │       │   │   │   ├── ⚛️ button-group.tsx
+    │       │   │   │   ├── ⚛️ button.tsx
+    │       │   │   │   ├── ⚛️ calendar.tsx
+    │       │   │   │   ├── ⚛️ card.tsx
+    │       │   │   │   ├── ⚛️ carousel.tsx
+    │       │   │   │   ├── ⚛️ chart.tsx
+    │       │   │   │   ├── ⚛️ checkbox.tsx
+    │       │   │   │   ├── ⚛️ code-block.tsx
+    │       │   │   │   ├── ⚛️ collapsible.tsx
+    │       │   │   │   ├── ⚛️ combobox.tsx
+    │       │   │   │   ├── ⚛️ command.tsx
+    │       │   │   │   ├── ⚛️ context-menu.tsx
+    │       │   │   │   ├── ⚛️ dialog.tsx
+    │       │   │   │   ├── ⚛️ direction.tsx
+    │       │   │   │   ├── ⚛️ drawer.tsx
+    │       │   │   │   ├── ⚛️ dropdown-menu.tsx
+    │       │   │   │   ├── ⚛️ empty.tsx
+    │       │   │   │   ├── ⚛️ field.tsx
+    │       │   │   │   ├── ⚛️ hover-card.tsx
+    │       │   │   │   ├── ⚛️ input-group.tsx
+    │       │   │   │   ├── ⚛️ input-otp.tsx
+    │       │   │   │   ├── ⚛️ input.tsx
+    │       │   │   │   ├── ⚛️ item.tsx
+    │       │   │   │   ├── ⚛️ kbd.tsx
+    │       │   │   │   ├── ⚛️ label.tsx
+    │       │   │   │   ├── ⚛️ marker.tsx
+    │       │   │   │   ├── ⚛️ menubar.tsx
+    │       │   │   │   ├── ⚛️ message-scroller.tsx
+    │       │   │   │   ├── ⚛️ message.tsx
+    │       │   │   │   ├── ⚛️ native-select.tsx
+    │       │   │   │   ├── ⚛️ navigation-menu.tsx
+    │       │   │   │   ├── ⚛️ pagination.tsx
+    │       │   │   │   ├── ⚛️ popover.tsx
+    │       │   │   │   ├── ⚛️ progress.tsx
+    │       │   │   │   ├── ⚛️ questionnaire.tsx
+    │       │   │   │   ├── ⚛️ radio-group.tsx
+    │       │   │   │   ├── ⚛️ resizable.tsx
+    │       │   │   │   ├── ⚛️ scroll-area.tsx
+    │       │   │   │   ├── ⚛️ select.tsx
+    │       │   │   │   ├── ⚛️ separator.tsx
+    │       │   │   │   ├── ⚛️ sheet.tsx
+    │       │   │   │   ├── ⚛️ sidebar.tsx
+    │       │   │   │   ├── ⚛️ skeleton.tsx
+    │       │   │   │   ├── ⚛️ slider.tsx
+    │       │   │   │   ├── ⚛️ spinner.tsx
+    │       │   │   │   ├── ⚛️ switch.tsx
+    │       │   │   │   ├── ⚛️ table.tsx
+    │       │   │   │   ├── ⚛️ tabs.tsx
+    │       │   │   │   ├── ⚛️ textarea.tsx
+    │       │   │   │   ├── ⚛️ toast.tsx
+    │       │   │   │   ├── ⚛️ toggle-group.tsx
+    │       │   │   │   ├── ⚛️ toggle.tsx
+    │       │   │   │   ├── ⚛️ tooltip.tsx
+    │       │   │   │   └── ⚛️ trace.tsx
+    │       │   │   ├── 📄 .gitkeep
+    │       │   │   ├── ⚛️ auth-shell.tsx
+    │       │   │   ├── ⚛️ hero.tsx
+    │       │   │   ├── ⚛️ navbar.tsx
+    │       │   │   ├── ⚛️ sign-out-button.tsx
+    │       │   │   └── ⚛️ theme-provider.tsx
+    │       │   ├── 📁 hooks/
+    │       │   │   ├── 📄 .gitkeep
+    │       │   │   ├── 🔷 use-highlighted-code.ts
+    │       │   │   └── 🔷 use-mobile.ts
+    │       │   ├── 📁 lib/
+    │       │   │   ├── 📁 actions/
+    │       │   │   │   ├── 🔷 applications.ts
+    │       │   │   │   ├── 🔷 jobs.ts
+    │       │   │   │   ├── 🔷 payment.ts
+    │       │   │   │   └── 🔷 users.ts
+    │       │   │   ├── 📁 api/
+    │       │   │   │   ├── 🔷 admin.ts
+    │       │   │   │   ├── 🔷 applications.ts
+    │       │   │   │   ├── 🔷 jobs.ts
+    │       │   │   │   ├── 🔷 payments.ts
+    │       │   │   │   └── 🔷 users.ts
+    │       │   │   ├── 📁 core/
+    │       │   │   │   └── 🔷 server.ts
+    │       │   │   ├── 📄 .gitkeep
+    │       │   │   ├── 🔷 applications-utils.ts
+    │       │   │   ├── 🔷 auth-client.ts
+    │       │   │   ├── 🔷 auth.ts
+    │       │   │   ├── ⚛️ highlighter.tsx
+    │       │   │   ├── 🔷 imgbb.ts
+    │       │   │   ├── 🔷 stripe.ts
+    │       │   │   └── 🔷 utils.ts
+    │       │   ├── 📁 public/
+    │       │   │   ├── 📁 images/
+    │       │   │   │   ├── 🖼️ 075a267667dbe66301f917f8e610203963d708b6.jpg
+    │       │   │   │   ├── 🖼️ 34ad7b01a8a6a947acb12668a8597e9335d1246a.png
+    │       │   │   │   ├── 🖼️ 47396f2e00238199129941254642ad8df69471d8.jpg
+    │       │   │   │   ├── 🖼️ 8a9edccb909aaf58fd1714bb31938b115093c644.png
+    │       │   │   │   ├── 🖼️ c5dcd7297adea153d0441d0694a0f83340291022.jpg
+    │       │   │   │   ├── 🖼️ company-office.png
+    │       │   │   │   └── 🖼️ f4abb0ba2a52aedd1b708c3b819e2f2e968de698.jpg
+    │       │   │   ├── 📄 .gitkeep
+    │       │   │   ├── 📖 Framer-Motion-guide.md
+    │       │   │   ├── 📄 hireloop.fig
+    │       │   │   └── 📖 Project requirements.md
+    │       │   ├── 📁 types/
+    │       │   │   ├── 🔷 application.ts
+    │       │   │   ├── 🔷 auth.ts
+    │       │   │   ├── 🔷 dashboard.ts
+    │       │   │   ├── 🔷 index.ts
+    │       │   │   └── 🔷 job.ts
+    │       │   ├── 🙈 .gitignore
+    │       │   ├── 📄 .prettierignore
+    │       │   ├── 📄 .prettierrc
+    │       │   ├── 📖 AGENTS.md
+    │       │   ├── 📖 CLAUDE.md
+    │       │   ├── 🔶 components.json
+    │       │   ├── ⚡ eslint.config.mjs
+    │       │   ├── 🔷 next.config.ts
+    │       │   ├── 🔒 package-lock.json
+    │       │   ├── 📦 package.json
+    │       │   ├── ⚡ postcss.config.mjs
+    │       │   ├── 🔷 proxy.ts
+    │       │   ├── 📚 README.md
+    │       │   └── 🔶 tsconfig.json
+    │       └── 📁 hireloop-server/
+    │           ├── 🙈 .gitignore
+    │           ├── ⚡ index.js
+    │           ├── 🔒 package-lock.json
+    │           └── 📦 package.json
+    └── 📁 module-55-assignment-9/
+        ├── 📁 FixMate/
+        │   ├── 📁 app/
+        │   │   ├── 📁 (auth)/
+        │   │   │   ├── 📁 admin/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 sign-in/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 sign-up/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   └── ⚛️ layout.tsx
+        │   │   ├── 📁 (public)/
+        │   │   │   ├── 📁 about/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 privacy/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 services/
+        │   │   │   │   ├── 📁 [id]/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 terms/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── ⚛️ layout.tsx
+        │   │   │   └── ⚛️ page.tsx
+        │   │   ├── 📁 api/
+        │   │   │   ├── 📁 auth/
+        │   │   │   │   └── 📁 [...all]/
+        │   │   │   │       └── 🔷 route.ts
+        │   │   │   └── 📁 token/
+        │   │   │       └── 🔷 route.ts
+        │   │   ├── 📁 dashboard/
+        │   │   │   ├── 📁 admin/
+        │   │   │   │   ├── 📁 bookings/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 services/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 transactions/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 users/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── ⚛️ layout.tsx
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 customer/
+        │   │   │   │   ├── 📁 bookings/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 payments/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── ⚛️ layout.tsx
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 profile/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 technician/
+        │   │   │   │   ├── 📁 add-service/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 my-services/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 requests/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── 📁 subscription/
+        │   │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   │   ├── ⚛️ layout.tsx
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── ⚛️ layout.tsx
+        │   │   │   └── ⚛️ page.tsx
+        │   │   ├── 📁 payment/
+        │   │   │   ├── 📁 cancel/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   ├── 📁 success/
+        │   │   │   │   └── ⚛️ page.tsx
+        │   │   │   └── ⚛️ layout.tsx
+        │   │   ├── ⚛️ error.tsx
+        │   │   ├── 🎨 globals.css
+        │   │   ├── 🖼️ icon.png
+        │   │   ├── ⚛️ layout.tsx
+        │   │   └── ⚛️ not-found.tsx
+        │   ├── 📁 components/
+        │   │   ├── 📁 ui/
+        │   │   │   ├── ⚛️ alert-dialog.tsx
+        │   │   │   ├── ⚛️ badge.tsx
+        │   │   │   ├── ⚛️ button.tsx
+        │   │   │   ├── ⚛️ card.tsx
+        │   │   │   ├── ⚛️ dialog.tsx
+        │   │   │   └── ⚛️ input.tsx
+        │   │   ├── ⚛️ AdminSignInForm.tsx
+        │   │   ├── ⚛️ BookingRequestModal.tsx
+        │   │   ├── ⚛️ ConnectedAccounts.tsx
+        │   │   ├── ⚛️ DashboardHeader.tsx
+        │   │   ├── ⚛️ DashboardLayoutClient.tsx
+        │   │   ├── ⚛️ DashboardSidebar.tsx
+        │   │   ├── ⚛️ DashboardSignOut.tsx
+        │   │   ├── ⚛️ Footer.tsx
+        │   │   ├── ⚛️ HomeCategoriesBento.tsx
+        │   │   ├── ⚛️ HomeHeroSlider.tsx
+        │   │   ├── ⚛️ HomeHowItWorks.tsx
+        │   │   ├── ⚛️ HomeSearchCTA.tsx
+        │   │   ├── ⚛️ HomeTestimonialsMarquee.tsx
+        │   │   ├── ⚛️ HomeWhyChooseUs.tsx
+        │   │   ├── ⚛️ JobTimelineModal.tsx
+        │   │   ├── ⚛️ LeaveReviewModal.tsx
+        │   │   ├── ⚛️ Navbar.tsx
+        │   │   ├── ⚛️ ServiceCard.tsx
+        │   │   ├── ⚛️ ServiceReviewsList.tsx
+        │   │   ├── ⚛️ ThemeToggle.tsx
+        │   │   └── ⚛️ UserAvatar.tsx
+        │   ├── 📁 lib/
+        │   │   ├── 📁 api/
+        │   │   │   ├── 🔷 client.ts
+        │   │   │   └── 🔷 services.ts
+        │   │   ├── 🔷 account-role.ts
+        │   │   ├── 🔷 auth-client.ts
+        │   │   ├── 🔷 auth-config.ts
+        │   │   ├── 🔷 auth-errors.ts
+        │   │   ├── 🔷 auth-guards.ts
+        │   │   ├── 🔷 auth.ts
+        │   │   ├── 🔷 db.ts
+        │   │   ├── 🔷 role-auth-adapter.ts
+        │   │   ├── 🔷 useFocusTrap.ts
+        │   │   └── 🔷 utils.ts
+        │   ├── 📁 public/
+        │   │   ├── 📁 hero/
+        │   │   │   ├── 🖼️ hero-1.jpg
+        │   │   │   ├── 🖼️ hero-2.jpg
+        │   │   │   ├── 🖼️ hero-3.jpg
+        │   │   │   └── 🖼️ hero-4.jpg
+        │   │   ├── 🖼️ favicon.png
+        │   │   └── 🖼️ logo.png
+        │   ├── 📁 scripts/
+        │   │   ├── ⚡ migrate-role-accounts.mjs
+        │   │   └── ⚡ seed.mjs
+        │   ├── 📁 types/
+        │   │   └── 🔷 index.ts
+        │   ├── 🙈 .gitignore
+        │   ├── 📄 .vercelignore
+        │   ├── ⚡ eslint.config.mjs
+        │   ├── 🔷 next.config.ts
+        │   ├── 🔒 package-lock.json
+        │   ├── 📦 package.json
+        │   ├── ⚡ postcss.config.mjs
+        │   ├── 🔷 proxy.ts
+        │   ├── 📚 README.md
+        │   └── 🔶 tsconfig.json
+        └── 📁 FixMate-Server/
+            ├── 📁 tests/
+            │   └── ⚡ checkout-attempt.test.mjs
+            ├── 🙈 .gitignore
+            ├── 📄 .vercelignore
+            ├── ⚡ checkout-attempt.js
+            ├── ⚡ index.js
+            ├── 🔒 package-lock.json
+            ├── 📦 package.json
+            └── 📚 README.md
 ```
 
 ---
